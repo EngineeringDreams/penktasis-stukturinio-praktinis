@@ -1,86 +1,93 @@
 #include <iostream>
 #include <fstream>
-#include <vector>
 #include <string>
 #include <limits>
+#include <iomanip>
+#include <sstream>
 
 using namespace std;
 
-struct Patiekalas {
-    string pavadinimas;
-    double kaina;
+class MenuItem {
+private:
+    string menuItem;
+    double menuPrice;
+
+public:
+    MenuItem() {
+        menuItem = "";
+        menuPrice = 0;
+    }
+
+    MenuItem(string name, double price) {
+        menuItem = name;
+        menuPrice = 0;
+        setPrice(price);
+    }
+
+    string getName() const {
+        return menuItem;
+    }
+
+    double getPrice() const {
+        return menuPrice;
+    }
+
+    void setName(string name) {
+        menuItem = name;
+    }
+
+    void setPrice(double price) {
+        if (price >= 0)
+            menuPrice = price;
+    }
 };
 
-
-struct Uzsakymas {
-    int numeris;
-    int kiekis;
-};
-
-void getData(vector<Patiekalas>& menuList);
-void showMenu(const vector<Patiekalas>& menuList);
-void printCheck(const vector<Patiekalas>& menuList,
-                const vector<Uzsakymas>& uzsakymai);
+bool getData(MenuItem*& menuList, int& count);
+void showMenu(const MenuItem* menuList, int count);
+void printCheck(const MenuItem* menuList, const int* quantities, int count);
+void writeCheck(ostream& out, const MenuItem* menuList, const int* quantities, int count);
 
 
 int main () {
-    vector<Patiekalas> menuList;
-    vector<Uzsakymas> uzsakymai;
+    MenuItem* menuList = nullptr;
+    int count = 0;
 
-
-    getData(menuList);
-
-    if (menuList.empty()) {
-        cout << "Meniu tuscias arba nepavyko nuskaityti failo!"
-             << endl;
+    if (!getData(menuList, count)) {
+        cout << "Meniu tuscias arba nepavyko nuskaityti failo!" << endl;
+        delete[] menuList;
         return 1;
     }
 
-    cout << "Sveiki atvyke i restorana \"Pavadinimas\"!"
-         << endl;
+    int* quantities = new int[count]();
+
+    cout << "Sveiki atvyke i restorana \"Pavadinimas\"!" << endl;
 
     int pasirinkimas;
     int kiekis;
 
-
     while (true) {
-        showMenu(menuList);
-
+        showMenu(menuList, count);
         cout << "\nPasirinkite patiekalo numeri (0 - baigti): ";
 
-        cin >> pasirinkimas;
-
-
-        if (cin.fail()) {
-            cout << "Klaida! Iveskite sveikaji skaiciu."
-                 << endl;
-
+        if (!(cin >> pasirinkimas)) {
+            if (cin.eof()) break;
+            cout << "Klaida! Iveskite sveikaji skaiciu." << endl;
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
 
-
-        if (pasirinkimas == 0) {
+        if (pasirinkimas == 0)
             break;
-        }
 
-
-        if (pasirinkimas < 1 ||
-            pasirinkimas > (int)menuList.size()) {
-
-            cout << "Neteisingas patiekalo numeris! "
-                 << "Galimas intervalas: 1-"
-                 << menuList.size() << "." << endl;
-
+        if (pasirinkimas < 1 || pasirinkimas > count) {
+            cout << "Neteisingas patiekalo numeris! Galimas intervalas: 1-"
+                 << count << "." << endl;
             continue;
-            }
-
-        cout << "Iveskite porciju skaiciu: ";
-        cin >> kiekis;
+        }
     }
+    return 0;
 }
-//
-// Created by Eugenijus Costa on 08/12/2026.
-//
+
+
 
